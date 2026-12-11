@@ -62,19 +62,31 @@ O que acontece:
 
 1. O script baixa o `SETUP-FRONTEND-CLAUDE-CODE.md` e abre o Claude Code.
 2. O Claude faz 7 perguntas rápidas em português (nome, público, vendas online, API, login, biblioteca de UI, gerenciador de pacotes).
-3. Projeto novo: cria o projeto Vue com TypeScript, Router, Pinia, Vitest, Playwright, ESLint e Prettier.
+3. Projeto novo: cria o projeto Vue com TypeScript, Router, Pinia, Vitest, Playwright, ESLint e Prettier, em uma pasta temporária, sem apagar nenhum arquivo que já esteja na pasta.
 4. Instala as ferramentas e cria o CLAUDE.md, as skills e o cérebro do projeto.
 5. Entrega um relatório e os comandos `git add` e `git commit` para você executar.
 
 Recomenda-se ler o [`install.sh`](install.sh) e o [`SETUP-FRONTEND-CLAUDE-CODE.md`](SETUP-FRONTEND-CLAUDE-CODE.md) antes de executar.
 
-### 2.2 Apenas baixar, sem abrir o Claude Code
+### 2.2 Windows
+
+Use o Git Bash para rodar o comando da seção 2.1. O setup também cobre:
+
+| Situação | O que o setup faz |
+|---|---|
+| `claude` não encontrado (Claude Code pela extensão do VS Code) | Instala a CLI ou entrega os comandos `/plugin` equivalentes para colar |
+| `pip` e `semgrep` fora do PATH | Usa `py -m pip` e indica a pasta a adicionar ao PATH |
+| Playwright MCP | Usa `cmd /c` com `MSYS_NO_PATHCONV=1` |
+
+Após mudanças no PATH, reinicie o VS Code.
+
+### 2.3 Apenas baixar, sem abrir o Claude Code
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Denvx/vue-claude-devkit/main/install.sh | NO_LAUNCH=1 bash
 ```
 
-### 2.3 Instalação manual
+### 2.4 Instalação manual
 
 Com o Claude Code aberto na pasta:
 
@@ -82,12 +94,13 @@ Com o Claude Code aberto na pasta:
 Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 ```
 
-### 2.4 Após o setup
+### 2.5 Após o setup
 
 | Ação | Motivo |
 |---|---|
 | Reiniciar o Claude Code | Carregar plugins, MCPs e hooks |
 | Executar `/mcp` e entrar no Socket | O Socket usa login via navegador |
+| Executar `/ponytail` | Liga o Ponytail (a barra mostra "off" até isso) |
 | Responder às perguntas da Impeccable | Define o contexto de design do projeto |
 | Executar o bloco `git add` e `git commit` entregue | O Claude nunca faz commit sozinho |
 
@@ -100,7 +113,8 @@ Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 | Claude Code | Atual |
 | Node.js | LTS (mínimo indicado pelo create-vue/Vite) |
 | Python | 3 |
-| git e jq | Versões recentes |
+| git | Versão recente |
+| Gitleaks | Instalado pelo setup (Homebrew, winget ou binário) |
 
 ---
 
@@ -270,7 +284,9 @@ Regras gerais:
 ```text
 .
 ├── CLAUDE.md
+├── .env.example
 ├── .pre-commit-config.yaml
+├── src/services/http.ts
 ├── brain/
 │   ├── INDEX.md
 │   ├── project.md
@@ -287,7 +303,7 @@ Regras gerais:
     ├── settings.json
     ├── claude-security-guidance.md
     ├── hooks/
-    │   └── filter-test-output.sh
+    │   └── filter-test-output.mjs
     └── skills/
         ├── ui-review/SKILL.md
         ├── frontend-security-audit/
