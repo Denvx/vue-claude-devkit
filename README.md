@@ -150,8 +150,9 @@ flowchart LR
     D -- Sim --> E[ui-review]
     D -- Não --> F[Testes]
     E --> F
-    F --> G[Commit: security-review e Gitleaks]
-    G --> H[Entrega: /ship e auditoria de segurança]
+    F --> G[security-review]
+    G --> H[Resumo e comandos git para o usuário]
+    H --> I[Usuário faz o commit: Gitleaks bloqueia segredos]
 ```
 
 | Situação | O que acontece |
@@ -159,13 +160,15 @@ flowchart LR
 | Nova funcionalidade | Fluxo de engenharia sênior com as skills de Vue |
 | Alteração de interface | Relatório de UI/UX por gravidade |
 | Nova dependência | Verificação no Socket antes da instalação |
-| Antes do commit | Revisão de segurança e busca de segredos |
+| Fim da tarefa | Revisão de segurança, resumo do que foi feito e comandos `git add` e `git commit` prontos para colar |
+| Commit do usuário | Gitleaks bloqueia segredos |
 | Antes da entrega | `/ship` e auditoria de segurança completa |
 | Tarefa interrompida | `handoff` salva o estado |
 
 Regras gerais:
 
 - Auditorias apenas relatam. Correções só acontecem após aprovação do usuário.
+- O Claude nunca executa `git add`, `git commit` ou `git push`. Ele entrega os comandos e o usuário executa. A regra é garantida por bloqueio em `.claude/settings.json`.
 - As respostas ao usuário são em português, curtas e diretas.
 - Código, comentários e mensagens de commit permanecem em inglês.
 
@@ -176,7 +179,8 @@ Regras gerais:
 | Momento | Camada | Cobertura |
 |---|---|---|
 | Durante a escrita | security-guidance | XSS, injeção, APIs de DOM inseguras |
-| No commit | Gitleaks e `/security-review` | Segredos e falhas na branch |
+| Fim da tarefa | `/security-review` | Falhas na branch |
+| No commit (feito pelo usuário) | Gitleaks | Segredos |
 | Ao adicionar pacote | Socket | Malware, typosquatting, vulnerabilidades |
 | Antes da entrega | Semgrep, Playwright e checklist | Análise estática, headers, cookies, rotas privadas, XSS em execução |
 

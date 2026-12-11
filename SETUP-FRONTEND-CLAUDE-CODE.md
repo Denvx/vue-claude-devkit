@@ -168,9 +168,22 @@ Merge into `.claude/settings.json` (keep anything already there):
   },
   "enabledPlugins": {
     "security-guidance@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git rebase:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr merge:*)"
+    ]
   }
 }
 ```
+
+The `deny` rules guarantee that Claude never stages, commits or pushes by itself. The user runs those commands (see "Git" in CLAUDE.md).
 
 ---
 
@@ -214,7 +227,7 @@ Package manager: [npm/pnpm/yarn]
 - Creating or changing a screen/component → Impeccable principles.
 - After changing UI → `ui-review` skill.
 - Before installing any new dependency → check the package in Socket MCP. High risk: do not install, warn the user.
-- Before commit → branch security review (`/security-review`).
+- Task finished → branch security review (`/security-review`), then the "Git" handoff below.
 - Before shipping → `/ship` (Addy) + `frontend-security-audit` skill.
 - Pausing a task midway → `handoff` skill.
 
@@ -226,6 +239,20 @@ Package manager: [npm/pnpm/yarn]
 ## Audits
 - Every audit (UI or security) first only REPORTS, by severity.
 - Fix only after the user's OK.
+
+## Git (never run it yourself)
+- Never run `git add`, `git commit`, `git push`, `git rebase`, `git reset --hard` or `gh pr`. The user does it.
+- Read-only git is fine: `git status`, `git diff`, `git log`.
+- At the end of every task, reply with:
+  1. **O que foi feito**: short list of changes, in Portuguese.
+  2. **Arquivos**: changed/created/deleted files.
+  3. One ready-to-paste block, explicit files only (never `git add .`), Conventional Commits message in English:
+     ```bash
+     git add path/to/file1 path/to/file2
+     git commit -m "feat(scope): short description"
+     ```
+  4. If the work has unrelated parts, give one block per commit, in order.
+- Never include `git push` in the block unless the user asks.
 
 ## Security baseline (always)
 - The browser is untrusted. Authorization, price, balance and permissions are validated by the backend.
@@ -419,7 +446,11 @@ In a new session with that request, read the file and continue.
 ## PHASE 4 — Final adjustments
 
 - Add to `.gitignore`: `.claude/handoff.md`, `.claude/*.local.*`, `.playwright-mcp/`, `dist/`.
-- Commit: `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/`, `.claude/skills/`, `.claude/claude-security-guidance.md`, `.pre-commit-config.yaml`.
+- Do NOT commit. Give the user a ready-to-paste block to commit the kit files:
+  ```bash
+  git add CLAUDE.md .gitignore .claude/settings.json .claude/hooks .claude/skills .claude/claude-security-guidance.md .pre-commit-config.yaml
+  git commit -m "chore: add Claude Code frontend devkit setup"
+  ```
 
 ---
 
@@ -452,10 +483,12 @@ Quick test: run the project's test command and confirm the output came back trim
    - Restart Claude Code (load plugins, MCPs, hooks).
    - Run `/mcp`, sign in to Socket.
    - Answer Impeccable `teach` questions, if not done.
-4. Daily use:
+4. Ready-to-paste `git add` + `git commit` block for the kit files (from Phase 4).
+5. Daily use:
    - New feature: just describe it; Addy flow + Vue skills kick in.
    - UI changed: `ui-review` runs and reports.
    - Before shipping: `/ship` + `frontend-security-audit`.
+   - End of each task: summary + `git add`/`git commit` block to paste (Claude never commits).
    - Measure savings: `/usage` today and again in a week.
 
 After the report, this setup file can be deleted or moved to `docs/`.
