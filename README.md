@@ -2,8 +2,8 @@
 
 # vue-claude-devkit
 
-Kit de desenvolvimento front-end completo em Vue.js para o Claude Code.
-Processo de dev sênior, UI/UX, segurança em camadas, conformidade legal brasileira e economia de tokens, configurados com um único comando.
+Base completa para desenvolver front-end em Vue.js com o Claude Code, do zero ou em projeto existente.
+Processo de dev sênior, UI/UX, segurança em camadas, conformidade legal brasileira, memória de projeto e economia de tokens, configurados com um único comando.
 
 ![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-ready-d97757)
@@ -19,13 +19,15 @@ Processo de dev sênior, UI/UX, segurança em camadas, conformidade legal brasil
 2. [Instalação](#2-instalação)
 3. [Requisitos](#3-requisitos)
 4. [Ferramentas incluídas](#4-ferramentas-incluídas)
-5. [Fluxo de trabalho](#5-fluxo-de-trabalho)
-6. [Segurança em camadas](#6-segurança-em-camadas)
-7. [Economia de tokens](#7-economia-de-tokens)
-8. [Estrutura criada no projeto](#8-estrutura-criada-no-projeto)
-9. [Limitações](#9-limitações)
-10. [Créditos](#10-créditos)
-11. [Licença](#11-licença)
+5. [Cérebro do projeto](#5-cérebro-do-projeto)
+6. [Idioma e economia de tokens](#6-idioma-e-economia-de-tokens)
+7. [Fluxo de trabalho](#7-fluxo-de-trabalho)
+8. [Segurança em camadas](#8-segurança-em-camadas)
+9. [Conformidade legal](#9-conformidade-legal)
+10. [Estrutura criada no projeto](#10-estrutura-criada-no-projeto)
+11. [Limitações](#11-limitações)
+12. [Créditos](#12-créditos)
+13. [Licença](#13-licença)
 
 ---
 
@@ -38,10 +40,11 @@ Sem configuração, o Claude Code escreve código funcional, mas tende a:
 | Pular especificação, testes e revisão | Processo de engenharia sênior (spec, plano, testes, revisão, entrega) |
 | Gerar interfaces genéricas | Skills de design e auditoria de UI/UX |
 | Deixar passar falhas de segurança | Revisão contínua, análise estática, checagem de dependências e segredos |
-| Gastar tokens relendo contexto | Regras de sessão, CLAUDE.md enxuto e filtro de saída de testes |
 | Ignorar a legislação brasileira | Checagens de LGPD, cookies (ANPD), ECA Digital, CDC e acessibilidade |
+| Esquecer decisões e bugs entre sessões | Cérebro do projeto em `brain/`, lido sob demanda |
+| Gastar tokens à toa | CLAUDE.md curto em inglês, sessões curtas, saída de testes filtrada |
 
-O kit não contém código de terceiros. Ele instala e configura ferramentas existentes e adiciona três skills próprias.
+O kit não contém código de terceiros. Ele instala e configura ferramentas existentes e adiciona skills e arquivos próprios.
 
 ---
 
@@ -49,17 +52,19 @@ O kit não contém código de terceiros. Ele instala e configura ferramentas exi
 
 ### 2.1 Comando único
 
-Na raiz do projeto Vue:
+Em uma pasta vazia (projeto novo) ou na raiz de um projeto Vue existente:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Denvx/vue-claude-devkit/main/install.sh | bash
 ```
 
-O script:
+O que acontece:
 
-1. Verifica se a pasta contém um `package.json`.
-2. Baixa o arquivo `SETUP-FRONTEND-CLAUDE-CODE.md`.
-3. Abre o Claude Code, que executa o setup em seis fases.
+1. O script baixa o `SETUP-FRONTEND-CLAUDE-CODE.md` e abre o Claude Code.
+2. O Claude faz 7 perguntas rápidas em português (nome, público, vendas online, API, login, biblioteca de UI, gerenciador de pacotes).
+3. Projeto novo: cria o projeto Vue com TypeScript, Router, Pinia, Vitest, Playwright, ESLint e Prettier.
+4. Instala as ferramentas e cria o CLAUDE.md, as skills e o cérebro do projeto.
+5. Entrega um relatório e os comandos `git add` e `git commit` para você executar.
 
 Recomenda-se ler o [`install.sh`](install.sh) e o [`SETUP-FRONTEND-CLAUDE-CODE.md`](SETUP-FRONTEND-CLAUDE-CODE.md) antes de executar.
 
@@ -71,8 +76,7 @@ curl -fsSL https://raw.githubusercontent.com/Denvx/vue-claude-devkit/main/instal
 
 ### 2.3 Instalação manual
 
-1. Copie o `SETUP-FRONTEND-CLAUDE-CODE.md` para a raiz do projeto.
-2. Abra o Claude Code na pasta e envie:
+Com o Claude Code aberto na pasta:
 
 ```text
 Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
@@ -85,6 +89,7 @@ Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 | Reiniciar o Claude Code | Carregar plugins, MCPs e hooks |
 | Executar `/mcp` e entrar no Socket | O Socket usa login via navegador |
 | Responder às perguntas da Impeccable | Define o contexto de design do projeto |
+| Executar o bloco `git add` e `git commit` entregue | O Claude nunca faz commit sozinho |
 
 ---
 
@@ -93,11 +98,9 @@ Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 | Requisito | Versão |
 |---|---|
 | Claude Code | Atual |
-| Node.js | 18 ou superior (22 recomendado) |
+| Node.js | LTS (mínimo indicado pelo create-vue/Vite) |
 | Python | 3 |
-| git | Qualquer versão recente |
-| jq | Qualquer versão recente |
-| Projeto | Vue 3 (TypeScript recomendado) |
+| git e jq | Versões recentes |
 
 ---
 
@@ -107,7 +110,7 @@ Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 
 | Ferramenta | Função |
 |---|---|
-| [agent-skills (Addy Osmani)](https://github.com/addyosmani/agent-skills) | Processo de engenharia sênior: spec, plano, build, testes, revisão e entrega |
+| [agent-skills (Addy Osmani)](https://github.com/addyosmani/agent-skills) | Spec, plano, build, testes, revisão e entrega |
 | [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | Boas práticas de Vue 3, Vue Router, Pinia e testes |
 | [Ponytail](https://github.com/DietrichGebert/ponytail) | Reduz código desnecessário |
 
@@ -115,7 +118,7 @@ Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 
 | Ferramenta | Função |
 |---|---|
-| [Impeccable](https://github.com/pbakaus/impeccable) | Criação e auditoria de interfaces (`audit`, `critique`, `polish`) |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Criação e auditoria de interfaces |
 | [web-design-guidelines (Vercel)](https://github.com/vercel-labs/agent-skills) | Revisão de UI com apontamentos em arquivo:linha |
 | [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Abre a página real: capturas, console e headers |
 
@@ -124,51 +127,82 @@ Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 | Ferramenta | Função |
 |---|---|
 | [security-guidance (Anthropic)](https://code.claude.com/docs/en/security-guidance) | Revisa o código enquanto ele é escrito |
-| `/security-review` | Revisão de segurança da branch antes do commit |
+| `/security-review` | Revisão de segurança da branch |
 | [Trail of Bits static-analysis](https://github.com/trailofbits/skills) | Análise estática com Semgrep |
 | [Socket MCP](https://github.com/SocketDev/socket-mcp) | Vulnerabilidades, malware e typosquatting em dependências |
 | [Gitleaks](https://github.com/gitleaks/gitleaks) | Bloqueia segredos no commit |
 
-### 4.4 Conformidade legal (Brasil)
+### 4.4 Conformidade legal
 
 | Ferramenta | Função |
 |---|---|
-| [lgpd-skills (goul4rt)](https://github.com/goul4rt/lgpd-skills) | LGPD, resoluções da ANPD e ECA Digital: mapeamento de dados, política de privacidade, consentimento e direitos do titular |
-| [lgpd-check (lgpd-app)](https://github.com/lgpd-app/skills) | Audita o site publicado: política de privacidade, banner de cookies, scripts de terceiros e padrões enganosos |
-| `brazil-legal-front` (do kit) | Aplica a legislação ao código Vue durante o desenvolvimento |
+| [lgpd-skills (goul4rt)](https://github.com/goul4rt/lgpd-skills) | LGPD, resoluções da ANPD e ECA Digital |
+| [lgpd-check (lgpd-app)](https://github.com/lgpd-app/skills) | Audita o site publicado |
 
-As três se complementam:
+### 4.5 Do próprio kit
 
-| Camada | Ferramenta |
+| Item | Função |
 |---|---|
-| Código Vue, durante o desenvolvimento | `brazil-legal-front` |
-| Site publicado, como o usuário vê | `lgpd-check` |
-| Back-end, dados e documentação | `lgpd-skills` |
-
-Leis cobertas pela `brazil-legal-front`:
-
-| Lei | O que é verificado no front |
-|---|---|
-| LGPD (Lei 13.709/2018) e guia de cookies da ANPD | Banner com aceitar e rejeitar, consentimento por finalidade, scripts de terceiros só após consentimento, formulários com dados mínimos, canal de direitos do titular |
-| ECA Digital (Lei 15.211/2025) | Verificação de idade confiável e restrições a publicidade, quando menores podem acessar |
-| CDC e Decreto 7.962/2013 | CNPJ e endereço visíveis, preço total discriminado, resumo antes da compra, direito de arrependimento de 7 dias |
-| LBI (Lei 13.146/2015, art. 63) | Acessibilidade, com WCAG e ABNT NBR 17225:2025 como referência |
-| Marco Civil da Internet (Lei 12.965/2014) | Termos de uso e itens que dependem do back-end |
-
-### 4.5 Skills próprias do kit
-
-| Skill | Função |
-|---|---|
-| `ui-review` | Une Impeccable, Vercel e Playwright em um relatório único por gravidade |
-| `frontend-security-audit` | Orquestra as ferramentas de segurança e aplica um checklist de 10 blocos |
-| `brazil-legal-front` | Verifica a legislação brasileira no código Vue |
-| `handoff` | Salva o estado da tarefa para continuar em uma sessão nova |
+| `brain/` | Memória persistente do projeto |
+| `ui-review` | Impeccable, Vercel e Playwright em um relatório único |
+| `frontend-security-audit` | Orquestra a segurança com checklist de 10 blocos |
+| `brazil-legal-front` | Legislação brasileira aplicada ao código Vue |
+| `handoff` | Salva a tarefa em andamento para continuar depois |
 
 ---
 
-## 5. Fluxo de trabalho
+## 5. Cérebro do projeto
 
-O usuário descreve a tarefa. As etapas seguintes são acionadas automaticamente.
+Pasta `brain/` com a memória do projeto, para o Claude não esquecer decisões, bugs e fluxos entre sessões.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `INDEX.md` | Roteador: indica qual arquivo abrir |
+| `project.md` | O que é, stack, scripts, pastas |
+| `architecture.md` | Rotas, stores, fluxo de dados, autenticação |
+| `ui.md` | Design system e componentes |
+| `security.md` | Escolhas de segurança |
+| `legal.md` | Escopo legal (LGPD, menores, e-commerce) |
+| `integrations.md` | Serviços externos |
+| `glossary.md` | Termos do domínio |
+| `decisions.md` | Por que algo foi feito |
+| `problems.md` | Bugs já vistos |
+| `changelog.md` | Linha do tempo |
+
+Como economiza tokens:
+
+- Só o `INDEX.md` é lido primeiro; ele aponta um único arquivo.
+- Entradas curtas (1 a 5 linhas), em inglês, sem código e sem segredos.
+- Arquivos de log com mais de cerca de 150 linhas têm as entradas antigas movidas para `brain/archive/`.
+- O Claude atualiza o cérebro na mesma tarefa sempre que muda um fluxo, toma uma decisão ou corrige um bug relevante.
+
+---
+
+## 6. Idioma e economia de tokens
+
+| Conteúdo | Idioma |
+|---|---|
+| Perguntas do Claude para você | Português |
+| Respostas, relatórios, arquivos, cérebro e commits | Inglês, curto e direto |
+
+O inglês costuma usar menos tokens que o português para o mesmo conteúdo.
+
+Práticas baseadas no método de [Duncan Rogoff](https://youtu.be/peZyP4UC88U):
+
+| Prática | Efeito |
+|---|---|
+| Uma tarefa por sessão, com `/clear` ao final | Evita reler contexto antigo |
+| Mesmo modelo durante toda a tarefa | Preserva o cache |
+| `handoff` no lugar de `/compact` | Evita a leitura extra da compactação |
+| CLAUDE.md com menos de 80 linhas | Reduz o custo fixo de cada mensagem |
+| Hook que corta a saída dos testes | Mantém no contexto apenas as falhas |
+| Skills e cérebro sob demanda | Instruções e memória entram só quando necessárias |
+
+Para medir: execute `/usage` antes de adotar o kit e novamente após uma semana.
+
+---
+
+## 7. Fluxo de trabalho
 
 ```mermaid
 flowchart LR
@@ -179,8 +213,9 @@ flowchart LR
     D -- Não --> F[Testes]
     E --> F
     F --> G[security-review]
-    G --> H[Resumo e comandos git para o usuário]
-    H --> I[Usuário faz o commit: Gitleaks bloqueia segredos]
+    G --> H[Atualiza brain/]
+    H --> I[Resumo e comandos git]
+    I --> J[Usuário faz o commit]
 ```
 
 | Situação | O que acontece |
@@ -189,101 +224,92 @@ flowchart LR
 | Alteração de interface | Relatório de UI/UX por gravidade |
 | Nova dependência | Verificação no Socket antes da instalação |
 | Formulário, cookies, scripts de terceiros, cadastro ou checkout | Checagem legal com `brazil-legal-front` |
-| Fim da tarefa | Revisão de segurança, resumo do que foi feito e comandos `git add` e `git commit` prontos para colar |
-| Commit do usuário | Gitleaks bloqueia segredos |
-| Antes da entrega | `/ship`, auditoria de segurança, checagem legal e `lgpd-check` no ambiente de homologação |
+| Fim da tarefa | Revisão de segurança, cérebro atualizado, resumo e comandos git |
+| Antes da entrega | `/ship`, auditoria de segurança, checagem legal e `lgpd-check` na homologação |
 | Tarefa interrompida | `handoff` salva o estado |
 
 Regras gerais:
 
-- Auditorias apenas relatam. Correções só acontecem após aprovação do usuário.
-- O Claude nunca executa `git add`, `git commit` ou `git push`. Ele entrega os comandos e o usuário executa. A regra é garantida por bloqueio em `.claude/settings.json`.
-- As respostas ao usuário são em português, curtas e diretas.
-- Código, comentários e mensagens de commit permanecem em inglês.
+- Auditorias apenas relatam. Correções só após aprovação do usuário.
+- O Claude nunca executa `git add`, `git commit` ou `git push`. A regra é garantida por bloqueio em `.claude/settings.json`.
 
 ---
 
-## 6. Segurança em camadas
+## 8. Segurança em camadas
 
 | Momento | Camada | Cobertura |
 |---|---|---|
 | Durante a escrita | security-guidance | XSS, injeção, APIs de DOM inseguras |
 | Fim da tarefa | `/security-review` | Falhas na branch |
-| No commit (feito pelo usuário) | Gitleaks | Segredos |
 | Ao adicionar pacote | Socket | Malware, typosquatting, vulnerabilidades |
+| No commit (feito pelo usuário) | Gitleaks | Segredos |
 | Antes da entrega | Semgrep, Playwright e checklist | Análise estática, headers, cookies, rotas privadas, XSS em execução |
 
-O checklist da skill `frontend-security-audit` cobre:
-
-1. Preparação do projeto
-2. Implementação em Vue
-3. Autenticação
-4. Autorização
-5. Formulários e entradas
-6. Comunicação com APIs
-7. Armazenamento
-8. Dependências
-9. Deploy
-10. Pós-produção
-
 ---
 
-## 7. Economia de tokens
+## 9. Conformidade legal
 
-Baseado no método de [Duncan Rogoff](https://youtu.be/peZyP4UC88U):
-
-| Prática | Efeito |
+| Camada | Ferramenta |
 |---|---|
-| Uma tarefa por sessão, com `/clear` ao final | Evita reler contexto antigo |
-| Mesmo modelo durante toda a tarefa | Preserva o cache |
-| `handoff` no lugar de `/compact` | Evita a leitura extra da compactação |
-| CLAUDE.md com menos de 200 linhas | Reduz o custo fixo de cada mensagem |
-| Hook que corta a saída dos testes | Mantém no contexto apenas as falhas |
-| Skills carregadas sob demanda | Instruções entram só quando necessárias |
+| Código Vue, durante o desenvolvimento | `brazil-legal-front` |
+| Site publicado | `lgpd-check` |
+| Back-end, dados e documentação | `lgpd-skills` |
 
-Para medir: execute `/usage` antes de adotar o kit e novamente após uma semana.
+| Lei | O que é verificado no front |
+|---|---|
+| LGPD (Lei 13.709/2018) e guia de cookies da ANPD | Banner com aceitar e rejeitar, consentimento por finalidade, scripts de terceiros só após consentimento, dados mínimos, canal de direitos do titular |
+| ECA Digital (Lei 15.211/2025) | Verificação de idade confiável e restrições a publicidade, quando menores podem acessar |
+| CDC e Decreto 7.962/2013 | CNPJ e endereço visíveis, preço total, resumo antes da compra, arrependimento em 7 dias |
+| LBI (Lei 13.146/2015, art. 63) | Acessibilidade, com WCAG e ABNT NBR 17225:2025 como referência |
+| Marco Civil da Internet (Lei 12.965/2014) | Termos de uso e itens dependentes do back-end |
 
 ---
 
-## 8. Estrutura criada no projeto
+## 10. Estrutura criada no projeto
 
 ```text
 .
 ├── CLAUDE.md
 ├── .pre-commit-config.yaml
+├── brain/
+│   ├── INDEX.md
+│   ├── project.md
+│   ├── architecture.md
+│   ├── ui.md
+│   ├── security.md
+│   ├── legal.md
+│   ├── integrations.md
+│   ├── glossary.md
+│   ├── decisions.md
+│   ├── problems.md
+│   └── changelog.md
 └── .claude/
     ├── settings.json
     ├── claude-security-guidance.md
     ├── hooks/
     │   └── filter-test-output.sh
     └── skills/
-        ├── ui-review/
-        │   └── SKILL.md
+        ├── ui-review/SKILL.md
         ├── frontend-security-audit/
         │   ├── SKILL.md
-        │   └── references/
-        │       └── checklist.md
-        ├── brazil-legal-front/
-        │   └── SKILL.md
-        └── handoff/
-            └── SKILL.md
+        │   └── references/checklist.md
+        ├── brazil-legal-front/SKILL.md
+        └── handoff/SKILL.md
 ```
 
 ---
 
-## 9. Limitações
+## 11. Limitações
 
-- A segurança do front-end não substitui a do back-end. Permissões, preços, sessões e validação final são responsabilidade do servidor.
+- A segurança do front-end não substitui a do back-end. Permissões, preços, sessões e validação final são do servidor.
 - O kit não substitui revisão humana nem testes de invasão.
 - As checagens legais não são aconselhamento jurídico e não garantem ausência de processos. Itens sinalizados devem ser validados por advogado e pelo encarregado de dados (DPO).
-- As ferramentas de terceiros podem mudar nomes e comandos. O setup indica alternativas quando um comando falha.
+- Ferramentas de terceiros podem mudar nomes e comandos. O setup indica alternativas quando um comando falha.
 - O comando `curl | bash` executa um script remoto. Leia o conteúdo antes de rodar.
 
 ---
 
-## 10. Créditos
-
-O kit apenas combina e configura ferramentas criadas por terceiros:
+## 12. Créditos
 
 | Autor | Contribuição |
 |---|---|
@@ -305,6 +331,6 @@ Cada ferramenta segue a própria licença.
 
 ---
 
-## 11. Licença
+## 13. Licença
 
 Distribuído sob a licença [MIT](LICENSE).
