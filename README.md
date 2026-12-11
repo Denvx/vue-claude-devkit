@@ -3,7 +3,7 @@
 # vue-claude-devkit
 
 Kit de desenvolvimento front-end completo em Vue.js para o Claude Code.
-Processo de dev sênior, UI/UX, segurança em camadas e economia de tokens, configurados com um único comando.
+Processo de dev sênior, UI/UX, segurança em camadas, conformidade legal brasileira e economia de tokens, configurados com um único comando.
 
 ![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-ready-d97757)
@@ -39,6 +39,7 @@ Sem configuração, o Claude Code escreve código funcional, mas tende a:
 | Gerar interfaces genéricas | Skills de design e auditoria de UI/UX |
 | Deixar passar falhas de segurança | Revisão contínua, análise estática, checagem de dependências e segredos |
 | Gastar tokens relendo contexto | Regras de sessão, CLAUDE.md enxuto e filtro de saída de testes |
+| Ignorar a legislação brasileira | Checagens de LGPD, cookies (ANPD), ECA Digital, CDC e acessibilidade |
 
 O kit não contém código de terceiros. Ele instala e configura ferramentas existentes e adiciona três skills próprias.
 
@@ -128,12 +129,39 @@ Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 | [Socket MCP](https://github.com/SocketDev/socket-mcp) | Vulnerabilidades, malware e typosquatting em dependências |
 | [Gitleaks](https://github.com/gitleaks/gitleaks) | Bloqueia segredos no commit |
 
-### 4.4 Skills próprias do kit
+### 4.4 Conformidade legal (Brasil)
+
+| Ferramenta | Função |
+|---|---|
+| [lgpd-skills (goul4rt)](https://github.com/goul4rt/lgpd-skills) | LGPD, resoluções da ANPD e ECA Digital: mapeamento de dados, política de privacidade, consentimento e direitos do titular |
+| [lgpd-check (lgpd-app)](https://github.com/lgpd-app/skills) | Audita o site publicado: política de privacidade, banner de cookies, scripts de terceiros e padrões enganosos |
+| `brazil-legal-front` (do kit) | Aplica a legislação ao código Vue durante o desenvolvimento |
+
+As três se complementam:
+
+| Camada | Ferramenta |
+|---|---|
+| Código Vue, durante o desenvolvimento | `brazil-legal-front` |
+| Site publicado, como o usuário vê | `lgpd-check` |
+| Back-end, dados e documentação | `lgpd-skills` |
+
+Leis cobertas pela `brazil-legal-front`:
+
+| Lei | O que é verificado no front |
+|---|---|
+| LGPD (Lei 13.709/2018) e guia de cookies da ANPD | Banner com aceitar e rejeitar, consentimento por finalidade, scripts de terceiros só após consentimento, formulários com dados mínimos, canal de direitos do titular |
+| ECA Digital (Lei 15.211/2025) | Verificação de idade confiável e restrições a publicidade, quando menores podem acessar |
+| CDC e Decreto 7.962/2013 | CNPJ e endereço visíveis, preço total discriminado, resumo antes da compra, direito de arrependimento de 7 dias |
+| LBI (Lei 13.146/2015, art. 63) | Acessibilidade, com WCAG e ABNT NBR 17225:2025 como referência |
+| Marco Civil da Internet (Lei 12.965/2014) | Termos de uso e itens que dependem do back-end |
+
+### 4.5 Skills próprias do kit
 
 | Skill | Função |
 |---|---|
 | `ui-review` | Une Impeccable, Vercel e Playwright em um relatório único por gravidade |
 | `frontend-security-audit` | Orquestra as ferramentas de segurança e aplica um checklist de 10 blocos |
+| `brazil-legal-front` | Verifica a legislação brasileira no código Vue |
 | `handoff` | Salva o estado da tarefa para continuar em uma sessão nova |
 
 ---
@@ -160,9 +188,10 @@ flowchart LR
 | Nova funcionalidade | Fluxo de engenharia sênior com as skills de Vue |
 | Alteração de interface | Relatório de UI/UX por gravidade |
 | Nova dependência | Verificação no Socket antes da instalação |
+| Formulário, cookies, scripts de terceiros, cadastro ou checkout | Checagem legal com `brazil-legal-front` |
 | Fim da tarefa | Revisão de segurança, resumo do que foi feito e comandos `git add` e `git commit` prontos para colar |
 | Commit do usuário | Gitleaks bloqueia segredos |
-| Antes da entrega | `/ship` e auditoria de segurança completa |
+| Antes da entrega | `/ship`, auditoria de segurança, checagem legal e `lgpd-check` no ambiente de homologação |
 | Tarefa interrompida | `handoff` salva o estado |
 
 Regras gerais:
@@ -234,6 +263,8 @@ Para medir: execute `/usage` antes de adotar o kit e novamente após uma semana.
         │   ├── SKILL.md
         │   └── references/
         │       └── checklist.md
+        ├── brazil-legal-front/
+        │   └── SKILL.md
         └── handoff/
             └── SKILL.md
 ```
@@ -244,6 +275,7 @@ Para medir: execute `/usage` antes de adotar o kit e novamente após uma semana.
 
 - A segurança do front-end não substitui a do back-end. Permissões, preços, sessões e validação final são responsabilidade do servidor.
 - O kit não substitui revisão humana nem testes de invasão.
+- As checagens legais não são aconselhamento jurídico e não garantem ausência de processos. Itens sinalizados devem ser validados por advogado e pelo encarregado de dados (DPO).
 - As ferramentas de terceiros podem mudar nomes e comandos. O setup indica alternativas quando um comando falha.
 - O comando `curl | bash` executa um script remoto. Leia o conteúdo antes de rodar.
 
@@ -266,6 +298,8 @@ O kit apenas combina e configura ferramentas criadas por terceiros:
 | Addy Osmani | agent-skills |
 | Comunidade vuejs-ai | vuejs-ai/skills |
 | Dietrich Gebert | Ponytail |
+| goul4rt | lgpd-skills |
+| lgpd-app | lgpd-check |
 
 Cada ferramenta segue a própria licença.
 

@@ -24,8 +24,11 @@
 | 11 | agent-skills (Addy Osmani) | Senior dev process: spec → plan → build → test → review → ship | Plugin |
 | 12 | vuejs-ai/skills | Vue 3, Router, Pinia, testing best practices | Plugin |
 | 13 | Ponytail | Write less unnecessary code | Plugin |
+| 14 | lgpd-skills (goul4rt) | LGPD, ANPD resolutions, ECA Digital: data mapping, privacy policy, consent, data subject rights | Plugin |
+| 15 | lgpd-check (lgpd-app) | Audits the live site: privacy policy, cookie banner, third-party scripts, dark patterns | Skill |
+| 16 | brazil-legal-front | Project skill: Brazilian legal rules applied to Vue code (cookies, forms, ECA Digital, e-commerce, accessibility) | Project skill |
 
-Project skills created in Phase 3: `ui-review`, `frontend-security-audit`, `handoff`.
+Project skills created in Phase 3: `ui-review`, `frontend-security-audit`, `handoff`, `brazil-legal-front`.
 
 ---
 
@@ -123,7 +126,15 @@ pre-commit run gitleaks --all-files
 ```
 If the project already uses Husky, add `gitleaks` to its `pre-commit` hook instead.
 
-### 1.9 Impeccable design context
+### 1.9 Brazilian legal compliance (LGPD, ECA Digital)
+```bash
+claude plugin marketplace add goul4rt/lgpd-skills
+claude plugin install lgpd-skills@lgpd-skills
+npx skills add lgpd-app/skills --skill "LGPD Check" --agent claude-code
+```
+`lgpd-check` audits a live URL (staging or production), not code. For local work, `brazil-legal-front` covers the code.
+
+### 1.10 Impeccable design context
 Run Impeccable's setup command once (`/impeccable teach` or the equivalent name in the installed version). It asks about brand, audience and style and creates the project design context file. Relay the questions to the user in Portuguese.
 
 ---
@@ -228,7 +239,10 @@ Package manager: [npm/pnpm/yarn]
 - After changing UI → `ui-review` skill.
 - Before installing any new dependency → check the package in Socket MCP. High risk: do not install, warn the user.
 - Task finished → branch security review (`/security-review`), then the "Git" handoff below.
-- Before shipping → `/ship` (Addy) + `frontend-security-audit` skill.
+- Forms that collect personal data, cookies, analytics/pixels/third-party scripts, signup/age, checkout, prices → `brazil-legal-front` skill.
+- Privacy policy, data mapping, consent records, data subject rights, ECA Digital → `lgpd-skills` (start with `lgpd-audit`).
+- Before shipping → `/ship` (Addy) + `frontend-security-audit` + `brazil-legal-front`. If a staging/production URL exists, also run `lgpd-check` on it.
+- Legal findings are not legal advice: always flag items that need a lawyer/DPO review.
 - Pausing a task midway → `handoff` skill.
 
 ## Autonomy with skill commands
@@ -419,7 +433,81 @@ Create `.claude/skills/frontend-security-audit/references/checklist.md`:
 - [ ] Incident response and rollback plan
 ````
 
-### 3.5 Skill `handoff` — `.claude/skills/handoff/SKILL.md`
+### 3.5 Skill `brazil-legal-front` — `.claude/skills/brazil-legal-front/SKILL.md`
+
+````markdown
+---
+name: brazil-legal-front
+description: Use when building or reviewing Vue code that collects personal data, sets cookies, loads analytics/pixels/third-party scripts, handles signup/age, checkout or prices, and before shipping. Applies Brazilian law to the frontend (LGPD + ANPD cookie guide, ECA Digital, CDC + e-commerce decree, LBI accessibility, Marco Civil) and reports gaps.
+---
+
+# Brazilian legal compliance — frontend (Vue)
+
+Not legal advice. Flag every high-impact item for review by a lawyer/DPO.
+
+## 0. Scope first
+Answer before checking (ask the user if unknown):
+- Does the app collect personal data? (almost always yes)
+- Does it sell products/services online? → section 4
+- Can children or teenagers access it? → section 3
+- Company with headquarters or commercial representation in Brazil? → section 5
+
+## 1. Cookies and tracking (LGPD + ANPD cookie guide, 2022)
+- [ ] First-layer banner with **Accept** and **Reject non-essential** buttons, equally visible, plus **Manage**
+- [ ] No consent by scrolling or continued browsing
+- [ ] No pre-ticked boxes
+- [ ] Granular consent per purpose (analytics, marketing, personalization)
+- [ ] Strictly necessary cookies may run without consent; everything else is off by default (opt-in)
+- [ ] Analytics, pixels, chat widgets, maps and other third-party scripts load ONLY after the matching consent (Vue: inject scripts from a consent store, never in `index.html` unconditionally)
+- [ ] Revoking consent is as easy as giving it, available anytime (e.g. footer link), and actually removes/stops the scripts
+- [ ] Cookie policy lists purposes, retention and third parties
+- [ ] Consent choice stored with timestamp and version (backend record recommended: `lgpd-consent-schema`)
+
+## 2. Personal data in forms and screens (LGPD)
+- [ ] Privacy policy link visible in the footer and at every data collection point
+- [ ] Controller identified and DPO (encarregado) contact channel published
+- [ ] Data minimization: no field without a clear purpose; optional fields marked
+- [ ] Purpose stated next to the field/form
+- [ ] When the legal basis is consent: unticked checkbox, specific purpose, separate from terms acceptance
+- [ ] Marketing opt-in separate and optional
+- [ ] Sensitive data (Art. 11: health, religion, ethnicity, sexual orientation, biometrics, etc.) only with a defined legal basis — flag for lawyer
+- [ ] A clear path for data subject rights (Art. 18): access, correction, deletion, portability, consent revocation
+- [ ] No personal data in URLs, `console.log`, analytics events or error trackers
+
+## 3. Children and teenagers (ECA Digital — Lei 15.211/2025, in force since 2026-03-17)
+Only if minors can access the product:
+- [ ] Reliable age verification (self-declared birth date alone is not enough)
+- [ ] Parental supervision tools where required
+- [ ] No profiling-based/targeted advertising to minors
+- [ ] No manipulative engagement mechanics aimed at minors
+- [ ] Route details to `lgpd-eca-digital-minors` (lgpd-skills) and a lawyer
+
+## 4. E-commerce (CDC + Decreto 7.962/2013)
+Only if the app sells online:
+- [ ] Company name, CNPJ, physical and electronic address visible (e.g. footer)
+- [ ] Product/service characteristics and total price, with every extra cost (shipping, fees) itemized before purchase
+- [ ] Offer conditions clear: payment, availability, delivery time
+- [ ] Contract summary shown before confirming the purchase
+- [ ] Immediate confirmation that the order was received
+- [ ] Right of withdrawal (7 days, CDC Art. 49) explained and easy to exercise
+- [ ] Customer service channel visible
+
+## 5. Accessibility (LBI — Lei 13.146/2015, Art. 63)
+- [ ] Mandatory for sites of companies with headquarters/representation in Brazil
+- [ ] Use WCAG 2.x AA and ABNT NBR 17225:2025 as the technical reference
+- [ ] Run the `ui-review` skill (Impeccable audit + Vercel + Playwright) for accessibility findings
+
+## 6. Marco Civil da Internet (Lei 12.965/2014)
+Mostly backend — note for the user:
+- [ ] Application access logs kept for 6 months (Art. 15), securely, by the backend
+- [ ] Terms of use and privacy policy published and clear
+
+## Report (Portuguese, caveman style)
+| Gravidade | Lei / artigo | Onde | Problema | Correção | Validar com advogado? |
+Report only. Fix after the user's OK.
+````
+
+### 3.6 Skill `handoff` — `.claude/skills/handoff/SKILL.md`
 
 ````markdown
 ---
@@ -465,9 +553,9 @@ wc -l CLAUDE.md       # must be under 200 lines
 ```
 
 Check:
-- [ ] Plugins: security-guidance, static-analysis, agent-skills, vue-skills-bundle, ponytail
+- [ ] Plugins: security-guidance, static-analysis, agent-skills, vue-skills-bundle, ponytail, lgpd-skills
 - [ ] MCPs: playwright, socket-mcp
-- [ ] Skills: impeccable, web-design-guidelines, ui-review, frontend-security-audit, handoff
+- [ ] Skills: impeccable, web-design-guidelines, lgpd-check, ui-review, frontend-security-audit, handoff, brazil-legal-front
 - [ ] Test hook registered (user can check with `/hooks`)
 - [ ] Gitleaks pre-commit installed
 
@@ -487,7 +575,8 @@ Quick test: run the project's test command and confirm the output came back trim
 5. Daily use:
    - New feature: just describe it; Addy flow + Vue skills kick in.
    - UI changed: `ui-review` runs and reports.
-   - Before shipping: `/ship` + `frontend-security-audit`.
+   - Before shipping: `/ship` + `frontend-security-audit` + `brazil-legal-front` (+ `lgpd-check` on the staging URL).
+   - Legal reports are not legal advice: a lawyer/DPO validates the flagged items.
    - End of each task: summary + `git add`/`git commit` block to paste (Claude never commits).
    - Measure savings: `/usage` today and again in a week.
 
