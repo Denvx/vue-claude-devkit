@@ -1,10 +1,9 @@
 <div align="center">
 
-# 🚀 vue-claude-devkit
+# vue-claude-devkit
 
-**Kit de desenvolvimento front-end completo em Vue.js para o Claude Code: processo de dev sênior, UI/UX caprichada, segurança em camadas e menos tokens gastos.**
-
-Um comando. 13 ferramentas configuradas. Tudo rodando sozinho.
+Kit de desenvolvimento front-end completo em Vue.js para o Claude Code.
+Processo de dev sênior, UI/UX, segurança em camadas e economia de tokens, configurados com um único comando.
 
 ![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-ready-d97757)
@@ -14,124 +13,260 @@ Um comando. 13 ferramentas configuradas. Tudo rodando sozinho.
 
 ---
 
-## ⚡ Instalação
+## Sumário
 
-Na raiz do seu projeto Vue:
+1. [Visão geral](#1-visão-geral)
+2. [Instalação](#2-instalação)
+3. [Requisitos](#3-requisitos)
+4. [Ferramentas incluídas](#4-ferramentas-incluídas)
+5. [Fluxo de trabalho](#5-fluxo-de-trabalho)
+6. [Segurança em camadas](#6-segurança-em-camadas)
+7. [Economia de tokens](#7-economia-de-tokens)
+8. [Estrutura criada no projeto](#8-estrutura-criada-no-projeto)
+9. [Limitações](#9-limitações)
+10. [Créditos](#10-créditos)
+11. [Licença](#11-licença)
+
+---
+
+## 1. Visão geral
+
+Sem configuração, o Claude Code escreve código funcional, mas tende a:
+
+| Problema | Como o kit resolve |
+|---|---|
+| Pular especificação, testes e revisão | Processo de engenharia sênior (spec, plano, testes, revisão, entrega) |
+| Gerar interfaces genéricas | Skills de design e auditoria de UI/UX |
+| Deixar passar falhas de segurança | Revisão contínua, análise estática, checagem de dependências e segredos |
+| Gastar tokens relendo contexto | Regras de sessão, CLAUDE.md enxuto e filtro de saída de testes |
+
+O kit não contém código de terceiros. Ele instala e configura ferramentas existentes e adiciona três skills próprias.
+
+---
+
+## 2. Instalação
+
+### 2.1 Comando único
+
+Na raiz do projeto Vue:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Denvx/vue-claude-devkit/main/install.sh | bash
 ```
 
-O script baixa o `SETUP-FRONTEND-CLAUDE-CODE.md` e abre o Claude Code, que instala e configura tudo.
-Prefere ler antes de rodar? (Recomendado.) Veja o [`install.sh`](install.sh) e o [`SETUP-FRONTEND-CLAUDE-CODE.md`](SETUP-FRONTEND-CLAUDE-CODE.md).
+O script:
 
-<details>
-<summary>Instalação manual</summary>
+1. Verifica se a pasta contém um `package.json`.
+2. Baixa o arquivo `SETUP-FRONTEND-CLAUDE-CODE.md`.
+3. Abre o Claude Code, que executa o setup em seis fases.
 
-1. Baixe o [`SETUP-FRONTEND-CLAUDE-CODE.md`](SETUP-FRONTEND-CLAUDE-CODE.md) para a raiz do projeto.
-2. Abra o Claude Code na pasta e digite:
-   ```
-   Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
-   ```
-</details>
+Recomenda-se ler o [`install.sh`](install.sh) e o [`SETUP-FRONTEND-CLAUDE-CODE.md`](SETUP-FRONTEND-CLAUDE-CODE.md) antes de executar.
 
----
+### 2.2 Apenas baixar, sem abrir o Claude Code
 
-## 🤔 Por que usar
+```bash
+curl -fsSL https://raw.githubusercontent.com/Denvx/vue-claude-devkit/main/install.sh | NO_LAUNCH=1 bash
+```
 
-Sem ajuda, o Claude Code escreve código que funciona, mas:
+### 2.3 Instalação manual
 
-- pula especificação, testes e revisão;
-- gera UI com cara de "feito por IA";
-- deixa passar `v-html` sem sanitizar, segredo em variável `VITE_`, dependência suspeita;
-- gasta tokens relendo o que não precisa.
+1. Copie o `SETUP-FRONTEND-CLAUDE-CODE.md` para a raiz do projeto.
+2. Abra o Claude Code na pasta e envie:
 
-Este kit resolve os quatro.
+```text
+Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
+```
 
----
+### 2.4 Após o setup
 
-## 🧰 O que vem no kit
-
-| Área | Ferramenta | O que faz |
-|---|---|---|
-| 💸 Tokens | Método [Duncan Rogoff](https://youtu.be/peZyP4UC88U) | CLAUDE.md enxuto, cache preservado, hook que corta saída de testes |
-| 💸 Tokens | [Ponytail](https://github.com/DietrichGebert/ponytail) | Menos código desnecessário |
-| 🧠 Dev sênior | [agent-skills (Addy Osmani)](https://github.com/addyosmani/agent-skills) | spec → plan → build → test → review → ship |
-| 🟢 Vue | [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | Composition API, Router, Pinia, testes |
-| 🎨 UI/UX | [Impeccable](https://github.com/pbakaus/impeccable) | Cria e audita interfaces (`audit`, `critique`, `polish`) |
-| 🎨 UI/UX | [web-design-guidelines (Vercel)](https://github.com/vercel-labs/agent-skills) | Revisão de UI com arquivo:linha |
-| 👀 Navegador | [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Abre a página, tira prints, lê console e headers |
-| 🔒 Segurança | [security-guidance (Anthropic)](https://code.claude.com/docs/en/security-guidance) | Revisa segurança enquanto o código é escrito |
-| 🔒 Segurança | `/security-review` (nativo) | Revisão da branch antes do commit |
-| 🔒 Segurança | [Trail of Bits static-analysis](https://github.com/trailofbits/skills) | Análise estática com Semgrep |
-| 🔒 Segurança | [Socket MCP](https://github.com/SocketDev/socket-mcp) | Dependências, malware, typosquatting |
-| 🔒 Segurança | [Gitleaks](https://github.com/gitleaks/gitleaks) | Bloqueia segredo no commit |
-| 🔒 Segurança | `frontend-security-audit` (do kit) | Junta tudo + checklist de 10 blocos |
+| Ação | Motivo |
+|---|---|
+| Reiniciar o Claude Code | Carregar plugins, MCPs e hooks |
+| Executar `/mcp` e entrar no Socket | O Socket usa login via navegador |
+| Responder às perguntas da Impeccable | Define o contexto de design do projeto |
 
 ---
 
-## 🔄 Como funciona no dia a dia
+## 3. Requisitos
 
-Você só descreve o que quer. O resto é automático:
+| Requisito | Versão |
+|---|---|
+| Claude Code | Atual |
+| Node.js | 18 ou superior (22 recomendado) |
+| Python | 3 |
+| git | Qualquer versão recente |
+| jq | Qualquer versão recente |
+| Projeto | Vue 3 (TypeScript recomendado) |
+
+---
+
+## 4. Ferramentas incluídas
+
+### 4.1 Desenvolvimento
+
+| Ferramenta | Função |
+|---|---|
+| [agent-skills (Addy Osmani)](https://github.com/addyosmani/agent-skills) | Processo de engenharia sênior: spec, plano, build, testes, revisão e entrega |
+| [vuejs-ai/skills](https://github.com/vuejs-ai/skills) | Boas práticas de Vue 3, Vue Router, Pinia e testes |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | Reduz código desnecessário |
+
+### 4.2 UI/UX
+
+| Ferramenta | Função |
+|---|---|
+| [Impeccable](https://github.com/pbakaus/impeccable) | Criação e auditoria de interfaces (`audit`, `critique`, `polish`) |
+| [web-design-guidelines (Vercel)](https://github.com/vercel-labs/agent-skills) | Revisão de UI com apontamentos em arquivo:linha |
+| [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Abre a página real: capturas, console e headers |
+
+### 4.3 Segurança
+
+| Ferramenta | Função |
+|---|---|
+| [security-guidance (Anthropic)](https://code.claude.com/docs/en/security-guidance) | Revisa o código enquanto ele é escrito |
+| `/security-review` | Revisão de segurança da branch antes do commit |
+| [Trail of Bits static-analysis](https://github.com/trailofbits/skills) | Análise estática com Semgrep |
+| [Socket MCP](https://github.com/SocketDev/socket-mcp) | Vulnerabilidades, malware e typosquatting em dependências |
+| [Gitleaks](https://github.com/gitleaks/gitleaks) | Bloqueia segredos no commit |
+
+### 4.4 Skills próprias do kit
+
+| Skill | Função |
+|---|---|
+| `ui-review` | Une Impeccable, Vercel e Playwright em um relatório único por gravidade |
+| `frontend-security-audit` | Orquestra as ferramentas de segurança e aplica um checklist de 10 blocos |
+| `handoff` | Salva o estado da tarefa para continuar em uma sessão nova |
+
+---
+
+## 5. Fluxo de trabalho
+
+O usuário descreve a tarefa. As etapas seguintes são acionadas automaticamente.
 
 ```mermaid
 flowchart LR
-    A[Pedido] --> B[Spec + plano<br/>Addy]
-    B --> C[Código Vue<br/>vuejs-ai + Ponytail]
-    C --> D{Mexeu na UI?}
-    D -- sim --> E[ui-review<br/>Impeccable + Vercel + Playwright]
-    D -- não --> F[Testes]
+    A[Pedido] --> B[Spec e plano]
+    B --> C[Implementação Vue]
+    C --> D{Alterou UI?}
+    D -- Sim --> E[ui-review]
+    D -- Não --> F[Testes]
     E --> F
-    F --> G[Commit<br/>security-review + Gitleaks]
-    G --> H[Publicar<br/>/ship + auditoria de segurança]
+    F --> G[Commit: security-review e Gitleaks]
+    G --> H[Entrega: /ship e auditoria de segurança]
 ```
 
-- **Feature nova:** descreva. O fluxo de sênior e as skills de Vue entram sozinhos.
-- **Mexeu na UI:** sai um relatório único por gravidade. Correção só com seu OK.
-- **Antes de publicar:** `/ship` + auditoria de segurança completa.
-- **Pausou no meio:** a skill `handoff` salva onde parou.
-- **Respostas:** em português, curtas, direto ao ponto.
-
----
-
-## 🛡️ Segurança em camadas
-
-| Quando | Camada |
+| Situação | O que acontece |
 |---|---|
-| Enquanto escreve | security-guidance |
-| A cada commit | Gitleaks + `/security-review` |
-| Antes de instalar pacote | Socket |
-| Antes de publicar | Semgrep + Playwright (headers, cookies, rotas, XSS) + checklist |
+| Nova funcionalidade | Fluxo de engenharia sênior com as skills de Vue |
+| Alteração de interface | Relatório de UI/UX por gravidade |
+| Nova dependência | Verificação no Socket antes da instalação |
+| Antes do commit | Revisão de segurança e busca de segredos |
+| Antes da entrega | `/ship` e auditoria de segurança completa |
+| Tarefa interrompida | `handoff` salva o estado |
+
+Regras gerais:
+
+- Auditorias apenas relatam. Correções só acontecem após aprovação do usuário.
+- As respostas ao usuário são em português, curtas e diretas.
+- Código, comentários e mensagens de commit permanecem em inglês.
 
 ---
 
-## 📋 Requisitos
+## 6. Segurança em camadas
 
-- [Claude Code](https://code.claude.com)
-- Node 18+ (22+ recomendado), Python 3, git, `jq`
-- Projeto Vue 3 (TypeScript recomendado)
-- Conta Socket (login grátis via navegador na primeira vez)
+| Momento | Camada | Cobertura |
+|---|---|---|
+| Durante a escrita | security-guidance | XSS, injeção, APIs de DOM inseguras |
+| No commit | Gitleaks e `/security-review` | Segredos e falhas na branch |
+| Ao adicionar pacote | Socket | Malware, typosquatting, vulnerabilidades |
+| Antes da entrega | Semgrep, Playwright e checklist | Análise estática, headers, cookies, rotas privadas, XSS em execução |
 
----
+O checklist da skill `frontend-security-audit` cobre:
 
-## ⚠️ Limites (leia)
-
-- **Segurança do front não substitui a do backend.** Permissões, preços, sessão e validação final são do servidor.
-- **Não substitui revisão humana nem pentest.** É uma rede de proteção, não uma garantia.
-- **Auditorias só relatam.** Nada é corrigido sem sua aprovação.
-- **Ferramentas de terceiros mudam.** Se um nome de plugin mudar, o setup avisa e mostra o comando alternativo.
-
----
-
-## 🙏 Créditos
-
-Este kit só configura e combina ferramentas criadas por outras pessoas. Todo o mérito é delas:
-Duncan Rogoff · Paul Bakaus (Impeccable) · Vercel Labs · Microsoft (Playwright) · Anthropic · Trail of Bits · Socket · Gitleaks · Addy Osmani · comunidade vuejs-ai · Dietrich Gebert (Ponytail).
-
-Nenhum código dessas ferramentas está neste repositório. Cada uma segue a própria licença.
+1. Preparação do projeto
+2. Implementação em Vue
+3. Autenticação
+4. Autorização
+5. Formulários e entradas
+6. Comunicação com APIs
+7. Armazenamento
+8. Dependências
+9. Deploy
+10. Pós-produção
 
 ---
 
-## 📄 Licença
+## 7. Economia de tokens
 
-[MIT](LICENSE)
+Baseado no método de [Duncan Rogoff](https://youtu.be/peZyP4UC88U):
+
+| Prática | Efeito |
+|---|---|
+| Uma tarefa por sessão, com `/clear` ao final | Evita reler contexto antigo |
+| Mesmo modelo durante toda a tarefa | Preserva o cache |
+| `handoff` no lugar de `/compact` | Evita a leitura extra da compactação |
+| CLAUDE.md com menos de 200 linhas | Reduz o custo fixo de cada mensagem |
+| Hook que corta a saída dos testes | Mantém no contexto apenas as falhas |
+| Skills carregadas sob demanda | Instruções entram só quando necessárias |
+
+Para medir: execute `/usage` antes de adotar o kit e novamente após uma semana.
+
+---
+
+## 8. Estrutura criada no projeto
+
+```text
+.
+├── CLAUDE.md
+├── .pre-commit-config.yaml
+└── .claude/
+    ├── settings.json
+    ├── claude-security-guidance.md
+    ├── hooks/
+    │   └── filter-test-output.sh
+    └── skills/
+        ├── ui-review/
+        │   └── SKILL.md
+        ├── frontend-security-audit/
+        │   ├── SKILL.md
+        │   └── references/
+        │       └── checklist.md
+        └── handoff/
+            └── SKILL.md
+```
+
+---
+
+## 9. Limitações
+
+- A segurança do front-end não substitui a do back-end. Permissões, preços, sessões e validação final são responsabilidade do servidor.
+- O kit não substitui revisão humana nem testes de invasão.
+- As ferramentas de terceiros podem mudar nomes e comandos. O setup indica alternativas quando um comando falha.
+- O comando `curl | bash` executa um script remoto. Leia o conteúdo antes de rodar.
+
+---
+
+## 10. Créditos
+
+O kit apenas combina e configura ferramentas criadas por terceiros:
+
+| Autor | Contribuição |
+|---|---|
+| Duncan Rogoff | Método de economia de tokens |
+| Paul Bakaus | Impeccable |
+| Vercel Labs | web-design-guidelines |
+| Microsoft | Playwright MCP |
+| Anthropic | Claude Code, security-guidance, `/security-review` |
+| Trail of Bits | static-analysis |
+| Socket | Socket MCP |
+| Gitleaks | Gitleaks |
+| Addy Osmani | agent-skills |
+| Comunidade vuejs-ai | vuejs-ai/skills |
+| Dietrich Gebert | Ponytail |
+
+Cada ferramenta segue a própria licença.
+
+---
+
+## 11. Licença
+
+Distribuído sob a licença [MIT](LICENSE).
