@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # vue-claude-devkit — instalador
-# Uso (na raiz do projeto Vue, ou numa pasta vazia para começar do zero):
+# Uso (na raiz do repositório, ou numa pasta vazia para começar do zero):
 #   curl -fsSL https://raw.githubusercontent.com/Denvx/vue-claude-devkit/main/install.sh | bash
 # Para só baixar o arquivo, sem abrir o Claude Code:
 #   curl -fsSL .../install.sh | NO_LAUNCH=1 bash
@@ -16,14 +16,12 @@ PROMPT="Read ${FILE} and execute all phases."
 echo "vue-claude-devkit"
 echo "---------------------"
 
-if [ -f package.json ]; then
-  if grep -q '"vue"' package.json; then
-    echo "✓ Projeto Vue encontrado. O setup vai configurar este projeto."
-  else
-    echo "! package.json sem Vue. Continuando mesmo assim."
-  fi
+if [ -f frontend/package.json ]; then
+  echo "✓ Projeto encontrado em frontend/. O setup vai configurar essa pasta."
+elif [ -f package.json ]; then
+  echo "! Projeto na raiz. O setup vai perguntar se pode mover para frontend/."
 else
-  echo "✓ Pasta sem projeto. O setup vai criar um projeto Vue do zero aqui."
+  echo "✓ Pasta sem projeto. O setup vai criar o projeto Vue em frontend/."
 fi
 
 if [ -f "$FILE" ]; then

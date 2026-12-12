@@ -1,6 +1,6 @@
 # SETUP — vue-claude-devkit
 
-> **For Claude Code:** this file is a work order. Run phases 0–8 in order. Run every command you can yourself.
+> **For Claude Code:** this file is a work order. Run phases 0–9 in order. Run every command you can yourself.
 > Stop only for what needs the user (questions, login, restart, install approval).
 >
 > **Language policy (applies to this setup and everything after it):**
@@ -32,6 +32,25 @@
 
 ---
 
+## Repository layout (mandatory)
+
+```text
+<repo root>/                 git root
+├── docker-compose.yml       runs the frontend (and a future backend/)
+├── .pre-commit-config.yaml  Gitleaks (must be at git root)
+├── .gitignore
+├── README.md, docs, LICENSE (project docs stay at root)
+└── frontend/                Vue app + everything from this kit
+    ├── CLAUDE.md, .claude/, brain/
+    ├── Dockerfile, .dockerignore, nginx/
+    ├── src/, package.json, vite.config.ts, ...
+```
+
+Working-directory rule:
+- Lines marked **(root)** run at the repo root. Everything else runs inside `frontend/` (`cd frontend`).
+- Plugins (`--scope project`), `npx skills add` and `claude mcp add` MUST run inside `frontend/`, so they land in `frontend/.claude/`.
+- After setup, the user opens Claude Code inside `frontend/` for frontend work.
+
 ## PHASE 0 — Prerequisites and project state
 
 ```bash
@@ -54,9 +73,11 @@ Install anything missing:
 - Use `py -m pip` instead of `pip3`. Add the pip scripts folder to PATH, then reopen the terminal: run `py -c "import sysconfig; print(sysconfig.get_path('scripts', 'nt_user'))"` and add that folder to the user PATH. Without it, `semgrep` and `pre-commit` are "not found".
 - Tell the user (in Portuguese) to restart VS Code after PATH changes.
 
-Detect the project state:
-- `package.json` with `vue` → **existing project**. Read `package.json` only (versions, scripts, package manager from the lockfile).
-- Empty folder or no `package.json` → **new project**. Phase 1 creates it.
+Detect the project state (root):
+- `frontend/package.json` with `vue` → **existing project**. Read only that `package.json`.
+- `package.json` with `vue` at the root → **legacy layout**. Ask the user (Portuguese): "Seu projeto Vue está na raiz. Posso mover para a pasta frontend/? (sim/não)". If yes: create `frontend/` and move with plain `mv` (never `git mv`): package.json, lockfile, src/, public/, e2e/, index.html, every *.config.* and tsconfig*, env.d.ts, .env*, .prettierrc*, .editorconfig, .vscode/, skills-lock.json, CLAUDE.md, .claude/, brain/. Keep at root: .git, README.md, LICENSE, docs/PDFs, .pre-commit-config.yaml. Delete root node_modules, then `npm install` inside `frontend/`. If no: stop and tell the user this kit expects `frontend/`.
+- No `package.json` → **new project**. Phase 1 creates `frontend/`.
+- Docker: `docker --version && docker compose version`. Missing → tell the user (Portuguese) to install Docker Desktop (Windows/macOS) or Docker Engine (Linux); continue and skip Docker verification.
 
 ---
 
@@ -75,21 +96,19 @@ Antes de configurar, responda rápido (pode pular qualquer uma):
 7. Gerenciador de pacotes: npm ou pnpm?
 ```
 
-Save the answers (in English) — they fill `brain/` in Phase 6 and the scope of `brazil-legal-front`.
+Save the answers (in English) — they fill `brain/` in Phase 7 and the scope of `brazil-legal-front`.
 
-**New project only.** NEVER run create-vue on the current folder with `--force`: it deletes everything except `.git` (README, docs, `.claude/`, this file).
-Scaffold in a temp folder, then merge without overwriting:
+**New project only.** NEVER use `--force` on an existing folder: create-vue deletes everything except `.git`.
 ```bash
-npm create vue@latest .devkit-scaffold -- --ts --router --pinia --vitest --playwright --eslint --prettier
-# copy scaffold files into the root WITHOUT overwriting existing files
-cp -rn .devkit-scaffold/. .            # Git Bash/macOS/Linux
-# if both have .gitignore or README.md: merge them by hand (keep existing content, append scaffold lines)
-rm -rf .devkit-scaffold
+# (root)
+git init                               # only if not a repo yet
+# frontend/ must not exist yet; if it exists and is not empty, scaffold into .devkit-scaffold and merge with `cp -rn`
+npm create vue@latest frontend -- --ts --router --pinia --vitest --playwright --eslint --prettier
+cd frontend
 npm install
 npx playwright install                 # browsers for e2e (chromium, firefox, webkit)
-git init                               # only if not a repo yet
 ```
-If a flag is rejected, run `npm create vue@latest .devkit-scaffold` and tell the user (in Portuguese) to pick: TypeScript, Router, Pinia, Vitest, Playwright, ESLint, Prettier.
+If a flag is rejected, run `npm create vue@latest frontend` and tell the user (in Portuguese) to pick: TypeScript, Router, Pinia, Vitest, Playwright, ESLint, Prettier.
 Install the UI/CSS library from answer 6 following its official Vue/Vite guide.
 Verify: `npm run build`, `npm run test:unit -- --run`, `npm run test:e2e`.
 
@@ -97,6 +116,7 @@ Verify: `npm run build`, `npm run test:unit -- --run`, `npm run test:e2e`.
 
 ## PHASE 2 — Install plugins, skills and MCPs
 
+Run everything in this phase inside `frontend/` (except the pre-commit lines marked (root)).
 Use terminal forms. If a terminal command does not exist in this Claude Code version, give the user the `/plugin ...` equivalent.
 If a plugin name is not found, run `claude plugin marketplace list` and check the marketplace name.
 
@@ -154,7 +174,7 @@ Install the binary (Phase 0 table), then:
 ```bash
 python3 -m pip install --user pre-commit   # Windows: py -m pip install --user pre-commit
 ```
-`.pre-commit-config.yaml` (use the latest gitleaks tag):
+`.pre-commit-config.yaml` at the **root** (use the latest gitleaks tag):
 ```yaml
 repos:
   - repo: https://github.com/gitleaks/gitleaks
@@ -163,6 +183,7 @@ repos:
       - id: gitleaks
 ```
 ```bash
+# (root) — .pre-commit-config.yaml lives at the git root
 pre-commit install
 ```
 If the project uses Husky, add `gitleaks` to its pre-commit hook instead.
@@ -171,7 +192,7 @@ If the project uses Husky, add `gitleaks` to its pre-commit hook instead.
 
 ## PHASE 3 — Settings and hook
 
-`.claude/hooks/filter-test-output.mjs` (Node, works on macOS/Linux/Windows; keeps the last 100 lines of test output):
+`frontend/.claude/hooks/filter-test-output.mjs` (Node, works on macOS/Linux/Windows; keeps the last 100 lines of test output):
 ```js
 // Trims test output to its last 100 lines (failures land at the end).
 let raw = ''
@@ -193,7 +214,7 @@ process.stdin.on('end', () => {
 })
 ```
 
-Merge into `.claude/settings.json` (keep existing keys):
+Merge into `frontend/.claude/settings.json` (keep existing keys):
 ```json
 {
   "hooks": {
@@ -214,7 +235,7 @@ Merge into `.claude/settings.json` (keep existing keys):
 
 ---
 
-## PHASE 4 — `CLAUDE.md` (root)
+## PHASE 4 — `frontend/CLAUDE.md`
 
 Fill `<...>` from Phase 0/1. Keep it as written: short, English, under 80 lines. Details live in `brain/`.
 
@@ -225,7 +246,9 @@ Fill `<...>` from Phase 0/1. Keep it as written: short, English, under 80 lines.
 
 ## Commands
 dev `npm run dev` · build `npm run build` · unit `npm run test:unit -- --run` · e2e `npm run test:e2e` · lint `npm run lint` · types `npm run type-check`
+Docker (from repo root): dev `docker compose up frontend` → :5173 · prod-like `docker compose --profile prod up --build frontend-prod` → :8080
 (adjust to the real scripts in package.json)
+Layout: this folder is `frontend/` of a repo; git root is `..`. Root holds docker-compose.yml and project docs.
 
 ## Language
 - Questions to the user: Brazilian Portuguese.
@@ -283,6 +306,8 @@ git commit -m "type(scope): summary"
 
 ## PHASE 5 — Kit files
 
+All paths in this phase are inside `frontend/`.
+
 ### 5.1 `.claude/claude-security-guidance.md`
 ````markdown
 # Threat model — Vue SPA
@@ -327,7 +352,7 @@ description: Use before shipping, when asked for a frontend security audit, or a
 2. Deps: package audit (npm/pnpm audit) + Socket on direct deps, recent first.
 3. SAST: Trail of Bits static-analysis Semgrep scan (approve default JS/TS/Vue plan).
 4. Branch: `/security-review`; if unavailable, review diff with checklist.
-5. Browser (local only): headers (CSP incl. frame-ancestors, HSTS, nosniff, Referrer-Policy, Permissions-Policy); session cookie flags; private routes without login redirect and API returns 401/403; CSP console violations; prod build has no public source maps or secrets in dist/; harmless XSS probe `<img src=x onerror=console.log('xss')>` must not run. Never test third-party systems.
+5. Browser (local only): start the prod-like container (`docker compose --profile prod up -d --build frontend-prod` from repo root, :8080) and check headers there (CSP incl. frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy; HSTS only behind HTTPS); session cookie flags; private routes without login redirect and API returns 401/403; CSP console violations; prod build has no public source maps or secrets in dist/; harmless XSS probe `<img src=x onerror=console.log('xss')>` must not run. Never test third-party systems.
 6. Go through references/checklist.md: verified / failed / backend-dependent.
 7. Report (English): | Severity | Where | Issue | Tool | Fix | Backend? |
 8. Report only. Fix after user OK.
@@ -467,9 +492,146 @@ New session with that request: read it and continue.
 
 ---
 
-## PHASE 6 — Project brain (`brain/`)
+## PHASE 6 — Docker
 
-Persistent project memory. English, terse, few files. Only `INDEX.md` is read first; it routes to one file.
+Two modes: **dev** (Vite, hot reload, :5173) and **prod-like** (static build on nginx with security headers, :8080).
+Use the package manager from Phase 1; the files below assume npm (for pnpm: `corepack enable` and `pnpm install --frozen-lockfile`).
+
+### 6.1 `frontend/Dockerfile`
+```dockerfile
+# syntax=docker/dockerfile:1
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+FROM deps AS dev
+ENV VITE_POLLING=true
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
+
+FROM deps AS build
+COPY . .
+ARG VITE_API_URL=
+ENV VITE_API_URL=${VITE_API_URL}
+RUN npm run build
+
+FROM nginxinc/nginx-unprivileged:stable-alpine AS prod
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/dist /usr/share/nginx/html
+ENV API_ORIGIN=
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
+```
+
+### 6.2 `frontend/nginx/default.conf.template`
+Security headers live only at `server` level; locations must not use `add_header` (it would drop them).
+```nginx
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+  server_tokens off;
+
+  # style-src 'unsafe-inline' allows Vue :style bindings; tighten if the app has none.
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' ${API_ORIGIN}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+  add_header Cross-Origin-Opener-Policy "same-origin" always;
+  # Only when served over HTTPS:
+  # add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+  location = /healthz { access_log off; default_type text/plain; return 200 "ok"; }
+  location ~* \.map$ { return 404; }
+  location /assets/ { expires 1y; try_files $uri =404; }
+  location / { expires -1; try_files $uri $uri/ /index.html; }
+}
+```
+`${API_ORIGIN}` is filled at container start (nginx templates); other `$vars` stay untouched.
+
+### 6.3 `frontend/.dockerignore`
+```text
+node_modules
+dist
+coverage
+playwright-report
+test-results
+.git
+.env
+.env.*
+!.env.example
+.claude
+brain
+CLAUDE.md
+.vscode
+.idea
+```
+
+### 6.4 `docker-compose.yml` (root)
+```yaml
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      VITE_POLLING: "true"
+    env_file:
+      - path: ./frontend/.env
+        required: false
+
+  frontend-prod:
+    profiles: ["prod"]
+    build:
+      context: ./frontend
+      target: prod
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+    ports:
+      - "8080:8080"
+    environment:
+      API_ORIGIN: ${API_ORIGIN:-}
+    security_opt:
+      - no-new-privileges:true
+```
+Future backend: add a `backend` service with `context: ./backend`.
+
+### 6.5 `frontend/vite.config.ts`
+Add (merge into the existing `defineConfig`) so hot reload works inside Docker on Windows/macOS:
+```ts
+server: {
+  host: true,
+  port: 5173,
+  strictPort: true,
+  watch: process.env.VITE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
+},
+```
+
+### 6.6 Verify (root)
+```bash
+docker compose up -d --build frontend
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:5173        # 200
+docker compose --profile prod up -d --build frontend-prod
+curl -sI http://localhost:8080 | grep -iE "content-security|x-content|referrer|permissions"
+curl -s http://localhost:8080/healthz                                 # ok
+docker compose --profile prod down
+```
+If a port is busy, report it; do not kill other processes.
+
+---
+
+## PHASE 7 — Project brain (`brain/`)
+
+Lives in `frontend/brain/`. Persistent project memory. English, terse, few files. Only `INDEX.md` is read first; it routes to one file.
 Create the files below. Fill what is known from Phase 0/1 (existing project: read `package.json`, `src/router/`, `src/stores/`, and `src/` tree to depth 2 — nothing else). Unknown → `TBD`. Never invent.
 
 `brain/INDEX.md`
@@ -489,6 +651,7 @@ Read this first for conceptual questions. Open only the file you need.
 | Why something was done | decisions.md |
 | Bug seen before | problems.md |
 | What changed and when | changelog.md |
+| Docker, ports, env vars, deploy | infra.md |
 
 Rules: one owner file per concept; link instead of duplicating; no code, no secrets; unconfirmed → `status: unconfirmed`.
 Log files over ~150 lines: move oldest entries to `brain/archive/`.
@@ -538,7 +701,7 @@ View → composable → service (src/services/http.ts) → API. Errors: <how sur
 ````markdown
 # Security
 - Session/token storage: TBD
-- Headers/CSP owner: <host/server> · status: TBD
+- Headers/CSP owner: `frontend/nginx/default.conf.template` (prod-like container) · production host: TBD
 - Sanitization: DOMPurify for any v-html
 - Last audit: <date> · open findings: <n> (see problems.md)
 ````
@@ -552,6 +715,16 @@ View → composable → service (src/services/http.ts) → API. Errors: <how sur
 - E-commerce (CDC/Decreto 7.962): <applies|n/a>
 - Privacy policy URL: TBD · DPO channel: TBD
 - Items pending lawyer review: <list>
+````
+
+`brain/infra.md`
+````markdown
+# Infra
+- Layout: repo root (docker-compose.yml, docs) + `frontend/` (Vue app, kit)
+- Dev: `docker compose up frontend` → http://localhost:5173 (hot reload, polling)
+- Prod-like: `docker compose --profile prod up --build frontend-prod` → http://localhost:8080 (nginx, security headers)
+- Env: `VITE_API_URL` (build arg, public) · `API_ORIGIN` (CSP connect-src)
+- Deploy target: TBD · HTTPS/HSTS: TBD
 ````
 
 `brain/integrations.md`
@@ -595,15 +768,16 @@ Symptom: · Cause: · Fix: · Prevent:
 
 ---
 
-## PHASE 7 — Finish
+## PHASE 8 — Finish
 
-1. `.gitignore` add: `.claude/handoff.md`, `.claude/*.local.*`, `.playwright-mcp/`, `playwright-report/`, `test-results/`, `dist/`, `coverage/`.
+1. `frontend/.gitignore` add: `.claude/handoff.md`, `.claude/*.local.*`, `.playwright-mcp/`, `playwright-report/`, `test-results/`, `dist/`, `coverage/`.
+   Root `.gitignore` (create if missing): `node_modules/`, `.env`, `.env.*`, `!.env.example`, `.DS_Store`.
 2. Run Impeccable setup once: `/impeccable init` (older versions: `teach`); relay its questions in Portuguese.
 3. Verify:
 ```bash
 claude plugin list
 claude mcp list
-ls .claude/skills brain
+ls .claude/skills brain          # inside frontend/
 gitleaks version && semgrep --version
 wc -l CLAUDE.md   # target < 80
 ```
@@ -613,16 +787,19 @@ Quick test: run `npm run test:unit -- --run`; output must come back trimmed (las
 
 ---
 
-## PHASE 8 — Report to the user (English, terse)
+## PHASE 9 — Report to the user (English, terse)
 
 1. Installed/created: ✓/✗ table. Failures + reason.
 2. User actions: restart Claude Code (VS Code on Windows, to reload PATH) · `/mcp` → sign in to Socket · `/ponytail` to turn Ponytail on (band shows "off" until then; accept defaults if `/plugin configure ponytail@ponytail` is suggested) · answer Impeccable questions if pending.
 3. Paste block (do NOT run it):
 ```bash
-git add CLAUDE.md .gitignore .env.example .pre-commit-config.yaml skills-lock.json .claude/settings.json .claude/hooks .claude/skills .claude/claude-security-guidance.md brain src/services/http.ts
+# (root)
+git add docker-compose.yml .gitignore .pre-commit-config.yaml frontend
 git commit -m "chore: set up vue-claude-devkit"
 ```
-(New project: `git add -A` is acceptable only for this first commit, after `git status`. Delete or move `SETUP-FRONTEND-CLAUDE-CODE.md` and any setup report first if they should not be committed. Include `skills-lock.json` if `npx skills` created it.)
+(Run `git status` first. `frontend` includes the app, kit files and `skills-lock.json`. Delete or move `SETUP-FRONTEND-CLAUDE-CODE.md` and any setup report first if they should not be committed. Include `skills-lock.json` if `npx skills` created it.)
 4. Daily use: describe the task; skills run automatically; each task ends with a summary + git block; brain stays updated; `/usage` weekly to measure tokens.
+
+5. Tell the user (Portuguese): "Daqui em diante, abra o Claude Code dentro da pasta frontend/."
 
 This setup file can be deleted after the report.

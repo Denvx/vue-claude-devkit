@@ -21,13 +21,14 @@ Processo de dev sênior, UI/UX, segurança em camadas, conformidade legal brasil
 4. [Ferramentas incluídas](#4-ferramentas-incluídas)
 5. [Cérebro do projeto](#5-cérebro-do-projeto)
 6. [Idioma e economia de tokens](#6-idioma-e-economia-de-tokens)
-7. [Fluxo de trabalho](#7-fluxo-de-trabalho)
-8. [Segurança em camadas](#8-segurança-em-camadas)
-9. [Conformidade legal](#9-conformidade-legal)
-10. [Estrutura criada no projeto](#10-estrutura-criada-no-projeto)
-11. [Limitações](#11-limitações)
-12. [Créditos](#12-créditos)
-13. [Licença](#13-licença)
+7. [Docker](#7-docker)
+8. [Fluxo de trabalho](#8-fluxo-de-trabalho)
+9. [Segurança em camadas](#9-segurança-em-camadas)
+10. [Conformidade legal](#10-conformidade-legal)
+11. [Estrutura criada no projeto](#11-estrutura-criada-no-projeto)
+12. [Limitações](#12-limitações)
+13. [Créditos](#13-créditos)
+14. [Licença](#14-licença)
 
 ---
 
@@ -52,7 +53,7 @@ O kit não contém código de terceiros. Ele instala e configura ferramentas exi
 
 ### 2.1 Comando único
 
-Em uma pasta vazia (projeto novo) ou na raiz de um projeto Vue existente:
+Na raiz do repositório: pasta vazia (projeto novo) ou repositório existente (com `frontend/` ou com o projeto na raiz):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Denvx/vue-claude-devkit/main/install.sh | bash
@@ -62,7 +63,7 @@ O que acontece:
 
 1. O script baixa o `SETUP-FRONTEND-CLAUDE-CODE.md` e abre o Claude Code.
 2. O Claude faz 7 perguntas rápidas em português (nome, público, vendas online, API, login, biblioteca de UI, gerenciador de pacotes).
-3. Projeto novo: cria o projeto Vue com TypeScript, Router, Pinia, Vitest, Playwright, ESLint e Prettier, em uma pasta temporária, sem apagar nenhum arquivo que já esteja na pasta.
+3. Projeto novo: cria o projeto Vue em `frontend/` com TypeScript, Router, Pinia, Vitest, Playwright, ESLint e Prettier, sem apagar nenhum arquivo da pasta. Projeto existente na raiz: pergunta antes de mover para `frontend/`.
 4. Instala as ferramentas e cria o CLAUDE.md, as skills e o cérebro do projeto.
 5. Entrega um relatório e os comandos `git add` e `git commit` para você executar.
 
@@ -103,6 +104,7 @@ Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 | Executar `/ponytail` | Liga o Ponytail (a barra mostra "off" até isso) |
 | Responder às perguntas da Impeccable | Define o contexto de design do projeto |
 | Executar o bloco `git add` e `git commit` entregue | O Claude nunca faz commit sozinho |
+| Abrir o Claude Code dentro de `frontend/` | É onde ficam o CLAUDE.md, as skills e o cérebro |
 
 ---
 
@@ -115,6 +117,7 @@ Read SETUP-FRONTEND-CLAUDE-CODE.md and execute all phases.
 | Python | 3 |
 | git | Versão recente |
 | Gitleaks | Instalado pelo setup (Homebrew, winget ou binário) |
+| Docker | Docker Desktop (Windows/macOS) ou Docker Engine (Linux) |
 
 ---
 
@@ -182,6 +185,7 @@ Pasta `brain/` com a memória do projeto, para o Claude não esquecer decisões,
 | `decisions.md` | Por que algo foi feito |
 | `problems.md` | Bugs já vistos |
 | `changelog.md` | Linha do tempo |
+| `infra.md` | Docker, portas, variáveis e deploy |
 
 Como economiza tokens:
 
@@ -216,7 +220,31 @@ Para medir: execute `/usage` antes de adotar o kit e novamente após uma semana.
 
 ---
 
-## 7. Fluxo de trabalho
+## 7. Docker
+
+O projeto fica em `frontend/`, e o `docker-compose.yml` na raiz roda essa pasta. A raiz já fica pronta para receber um `backend/` no futuro.
+
+| Modo | Comando (na raiz) | Endereço | Uso |
+|---|---|---|---|
+| Desenvolvimento | `docker compose up frontend` | http://localhost:5173 | Vite com recarga automática |
+| Produção local | `docker compose --profile prod up --build frontend-prod` | http://localhost:8080 | Build estático no nginx com headers de segurança |
+
+O container de produção já entrega:
+
+| Item | Detalhe |
+|---|---|
+| Content-Security-Policy | `frame-ancestors 'none'`, `object-src 'none'`, `connect-src` configurável por `API_ORIGIN` |
+| Outros headers | `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` |
+| Source maps | Bloqueados (404) |
+| SPA | Todas as rotas caem no `index.html` |
+| Saúde | `/healthz` responde `ok` |
+| Usuário | nginx sem privilégios de root |
+
+HSTS vem comentado: ative quando o site estiver em HTTPS.
+
+---
+
+## 8. Fluxo de trabalho
 
 ```mermaid
 flowchart LR
@@ -249,7 +277,7 @@ Regras gerais:
 
 ---
 
-## 8. Segurança em camadas
+## 9. Segurança em camadas
 
 | Momento | Camada | Cobertura |
 |---|---|---|
@@ -257,11 +285,11 @@ Regras gerais:
 | Fim da tarefa | `/security-review` | Falhas na branch |
 | Ao adicionar pacote | Socket | Malware, typosquatting, vulnerabilidades |
 | No commit (feito pelo usuário) | Gitleaks | Segredos |
-| Antes da entrega | Semgrep, Playwright e checklist | Análise estática, headers, cookies, rotas privadas, XSS em execução |
+| Antes da entrega | Semgrep, Playwright no container de produção e checklist | Análise estática, headers, cookies, rotas privadas, XSS em execução |
 
 ---
 
-## 9. Conformidade legal
+## 10. Conformidade legal
 
 | Camada | Ferramenta |
 |---|---|
@@ -279,43 +307,50 @@ Regras gerais:
 
 ---
 
-## 10. Estrutura criada no projeto
+## 11. Estrutura criada no projeto
 
 ```text
 .
-├── CLAUDE.md
-├── .env.example
+├── docker-compose.yml
 ├── .pre-commit-config.yaml
-├── src/services/http.ts
-├── brain/
-│   ├── INDEX.md
-│   ├── project.md
-│   ├── architecture.md
-│   ├── ui.md
-│   ├── security.md
-│   ├── legal.md
-│   ├── integrations.md
-│   ├── glossary.md
-│   ├── decisions.md
-│   ├── problems.md
-│   └── changelog.md
-└── .claude/
-    ├── settings.json
-    ├── claude-security-guidance.md
-    ├── hooks/
-    │   └── filter-test-output.mjs
-    └── skills/
-        ├── ui-review/SKILL.md
-        ├── frontend-security-audit/
-        │   ├── SKILL.md
-        │   └── references/checklist.md
-        ├── brazil-legal-front/SKILL.md
-        └── handoff/SKILL.md
+├── .gitignore
+├── README.md
+└── frontend/
+    ├── CLAUDE.md
+    ├── Dockerfile
+    ├── .dockerignore
+    ├── nginx/default.conf.template
+    ├── .env.example
+    ├── src/services/http.ts
+    ├── brain/
+    │   ├── INDEX.md
+    │   ├── project.md
+    │   ├── architecture.md
+    │   ├── ui.md
+    │   ├── security.md
+    │   ├── legal.md
+    │   ├── infra.md
+    │   ├── integrations.md
+    │   ├── glossary.md
+    │   ├── decisions.md
+    │   ├── problems.md
+    │   └── changelog.md
+    └── .claude/
+        ├── settings.json
+        ├── claude-security-guidance.md
+        ├── hooks/filter-test-output.mjs
+        └── skills/
+            ├── ui-review/SKILL.md
+            ├── frontend-security-audit/
+            │   ├── SKILL.md
+            │   └── references/checklist.md
+            ├── brazil-legal-front/SKILL.md
+            └── handoff/SKILL.md
 ```
 
 ---
 
-## 11. Limitações
+## 12. Limitações
 
 - A segurança do front-end não substitui a do back-end. Permissões, preços, sessões e validação final são do servidor.
 - O kit não substitui revisão humana nem testes de invasão.
@@ -325,7 +360,7 @@ Regras gerais:
 
 ---
 
-## 12. Créditos
+## 13. Créditos
 
 | Autor | Contribuição |
 |---|---|
@@ -347,6 +382,6 @@ Cada ferramenta segue a própria licença.
 
 ---
 
-## 13. Licença
+## 14. Licença
 
 Distribuído sob a licença [MIT](LICENSE).
